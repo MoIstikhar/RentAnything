@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Your Rental Booking - RentAnything</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #e8ecf8;
+            background-image: 
+                radial-gradient(at 10% 15%, rgba(165, 180, 252, 0.55) 0px, transparent 50%),
+                radial-gradient(at 88% 12%, rgba(216, 180, 254, 0.50) 0px, transparent 50%),
+                radial-gradient(at 80% 85%, rgba(153, 246, 228, 0.45) 0px, transparent 50%),
+                radial-gradient(at 15% 88%, rgba(196, 181, 253, 0.50) 0px, transparent 50%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            color: #1e293b;
+        }
+        .navbar {
+            background-color: #0f172a !important;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.18);
+            padding: 1rem 2rem;
+        }
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.5rem;
+            color: #ffffff !important;
+            letter-spacing: -0.5px;
+        }
+        .navbar-nav .nav-link {
+            color: #94a3b8 !important;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .navbar-nav .nav-link:hover, .navbar-nav .nav-link.active {
+            color: #ffffff !important;
+        }
+        .main-container {
+            max-width: 840px;
+            margin: 40px auto;
+            background: linear-gradient(145deg, rgba(244, 242, 255, 0.88) 0%, rgba(237, 244, 255, 0.88) 100%);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 45px;
+            border-radius: 26px;
+            box-shadow: 0 24px 60px rgba(67, 56, 202, 0.12);
+            border: 1.5px solid rgba(255, 255, 255, 0.9);
+            position: relative;
+            overflow: hidden;
+        }
+        .main-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #6366f1 0%, #a855f7 50%, #06b6d4 100%);
+        }
+        .form-control, .form-select {
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            border: 1px solid rgba(203, 213, 225, 0.8);
+            background: rgba(255, 255, 255, 0.95);
+            font-weight: 500;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+            background: #ffffff;
+        }
+        .btn-confirm-book {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            border: none;
+            border-radius: 14px;
+            padding: 0.95rem;
+            font-weight: 700;
+            color: white;
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.28);
+        }
+        .product-summary-card, .fare-breakdown-box {
+            background: #ffffff;
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 25px;
+        }
+        .booked-dates-alert {
+            background: #fff5f5;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/index.html">Rent<span style="color: #38bdf8;">Anything</span></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav align-items-center gap-3">
+                    <li class="nav-item"><a class="nav-link" href="/index.html">Explore</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/add-product.html">List Your Item</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/dashboard.html">My Bookings</a></li>
+                    <li class="nav-item dropdown border-start border-secondary ps-3 ms-2" id="nav-actions"></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="main-container">
+            <div class="mb-4">
+                <h2 class="fw-bold text-dark mb-1" style="letter-spacing: -0.5px;">Complete Your Rental Booking</h2>
+                <p class="text-muted mb-0">Select your rental dates and review pricing before confirming.</p>
+            </div>
+
+            <div class="product-summary-card" id="productSummary">
+                <div class="spinner-border text-primary spinner-border-sm" role="status"></div>
+                <span class="text-muted ms-2">Loading item details...</span>
+            </div>
+
+            <div class="booked-dates-alert" id="bookedDatesWarning">
+                <i class="fa-solid fa-triangle-exclamation me-1"></i> <strong>Notice:</strong> This item is already booked for certain dates. Please select a non-overlapping date range.
+            </div>
+
+            <form id="bookingForm">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold small text-muted">Start Date</label>
+                        <input type="date" id="startDate" class="form-control" required onchange="calculateTotal()">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold small text-muted">End Date</label>
+                        <input type="date" id="endDate" class="form-control" required onchange="calculateTotal()">
+                    </div>
+                </div>
+
+                <div class="fare-breakdown-box">
+                    <div class="d-flex justify-content-between mb-3 small text-muted">
+                        <span>Rental Days / Charges:</span>
+                        <span id="baseAmountText" class="fw-semibold text-dark">₹0</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3 small text-muted">
+                        <span>Platform Fee (2%):</span>
+                        <span id="feeAmountText" class="fw-semibold text-dark">₹0</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3 small text-muted">
+                        <span><i class="fa-solid fa-triangle-exclamation text-danger me-1"></i> Late Return Fine Policy:</span>
+                        <span id="fineRateText" class="fw-semibold text-danger">₹2,000 / day</span>
+                    </div>
+                    <hr class="text-muted opacity-25 my-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold text-dark fs-6">Total Payable Amount:</span>
+                        <span class="fs-4 fw-bold text-primary" id="estimatedTotal">₹0</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-confirm-book w-100">
+                    <i class="fa-solid fa-circle-check me-2"></i> Confirm Rental Booking
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/api.js"></script>
+    <script>
+        let currentProduct = null;
+        let bookedRanges = [];
+        const urlParams = new URLSearchParams(window.location.search);
+        const productId = urlParams.get("id");
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            const user = getCurrentUser();
+            if (!user) { alert("Please login first!"); window.location.href = "/login.html"; return; }
+
+            const navActions = document.getElementById("nav-actions");
+            if (navActions) {
+                const displayName = user.fullName || user.name || user.email || "User";
+                navActions.innerHTML = `
+                    <a class="nav-link dropdown-toggle text-light fw-semibold d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="fa-solid fa-user-circle text-info fs-5"></i> Hi, ${displayName.split(' ')[0]}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 mt-2">
+                        <li><a class="dropdown-item py-2 fw-medium" href="/profile.html"><i class="fa-solid fa-user me-2 text-primary"></i>Profile</a></li>
+                        <li><a class="dropdown-item py-2 fw-medium" href="/edit-profile.html"><i class="fa-solid fa-user-pen me-2 text-warning"></i>Edit Profile</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><button class="dropdown-item py-2 fw-medium text-danger" onclick="logout()"><i class="fa-solid fa-right-from-bracket me-2"></i>Logout</button></li>
+                    </ul>
+                `;
+            }
+
+            if (!productId) { alert("Invalid product selection!"); window.location.href = "/index.html"; return; }
+
+            const todayStr = new Date().toISOString().split('T')[0];
+            document.getElementById("startDate").min = todayStr;
+            document.getElementById("endDate").min = todayStr;
+            await fetchProductAndBookings();
+        });
+
+        async function fetchProductAndBookings() {
+            const summaryContainer = document.getElementById("productSummary");
+            try {
+                const prodResponse = await fetch(`${API_BASE}/products/${productId}`);
+                if (!prodResponse.ok) throw new Error("Failed to load product");
+                currentProduct = await prodResponse.json();
+
+                try {
+                    const bookResponse = await fetch(`${API_BASE}/bookings`);
+                    if (bookResponse.ok) {
+                        const allBookings = await bookResponse.json();
+                        bookedRanges = allBookings
+                            .filter(b => {
+                                const pId = b.product ? (b.product.id || b.product) : null;
+                                return pId == productId && b.status && b.status !== 'CANCELLED';
+                            })
+                            .map(b => ({ start: b.startDate, end: b.endDate }));
+                    }
+                } catch (e) {}
+
+                if (bookedRanges.length > 0) document.getElementById("bookedDatesWarning").style.display = "block";
+                const calculatedFine = Math.max(500, currentProduct.pricePerDay * 2);
+
+                summaryContainer.innerHTML = `
+                    <h4 class="fw-bold text-dark mb-3">${currentProduct.title}</h4>
+                    <div class="row g-2 text-muted small">
+                        <div class="col-md-6"><span class="text-primary fw-semibold">Rent Price:</span> <strong class="text-dark">₹${currentProduct.pricePerDay} / day</strong></div>
+                        <div class="col-md-6"><span class="text-success fw-semibold">Security Deposit:</span> <strong class="text-dark">₹${currentProduct.securityDeposit || 20000}</strong></div>
+                    </div>
+                `;
+                document.getElementById("fineRateText").innerText = `₹${calculatedFine.toLocaleString('en-IN')} / day`;
+            } catch (err) {
+                summaryContainer.innerHTML = `<div class="alert alert-danger mb-0">Error: ${err.message}</div>`;
+            }
+        }
+
+        function calculateTotal() {
+            const startDateVal = document.getElementById("startDate").value;
+            const endDateVal = document.getElementById("endDate").value;
+            if (!startDateVal || !endDateVal || !currentProduct) return;
+
+            const start = new Date(startDateVal);
+            const end = new Date(endDateVal);
+            if (end < start) {
+                alert("End date cannot be earlier than start date!");
+                document.getElementById("endDate").value = "";
+                return;
+            }
+
+            for (let range of bookedRanges) {
+                if (start <= new Date(range.end) && end >= new Date(range.start)) {
+                    alert(`Conflict Alert! Product is already booked from ${range.start} to ${range.end}.`);
+                    document.getElementById("endDate").value = "";
+                    return;
+                }
+            }
+
+            const diffDays = Math.ceil(Math.abs(end - start) / (1000 * 60 * 60 * 24)) + 1;
+            const baseAmount = diffDays * currentProduct.pricePerDay;
+            const feeAmount = Math.round(baseAmount * 0.02);
+            document.getElementById("baseAmountText").innerText = `₹${baseAmount.toLocaleString('en-IN')} (${diffDays} day${diffDays > 1 ? 's' : ''})`;
+            document.getElementById("feeAmountText").innerText = `₹${feeAmount.toLocaleString('en-IN')}`;
+            document.getElementById("estimatedTotal").innerText = `₹${(baseAmount + feeAmount).toLocaleString('en-IN')}`;
+        }
+
+        document.getElementById("bookingForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const user = getCurrentUser();
+            if (!user) return;
+
+            const startDate = document.getElementById("startDate").value;
+            const endDate = document.getElementById("endDate").value;
+            const totalAmount = parseFloat(document.getElementById("estimatedTotal").innerText.replace('₹', '').replace(/,/g, ''));
+
+            try {
+                const response = await fetch(`${API_BASE}/bookings`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ user: { id: user.id }, product: { id: parseInt(productId) }, startDate, endDate, totalAmount, status: "CONFIRMED" })
+                });
+                if (!response.ok) throw new Error(await response.text() || "Failed to book");
+                alert("Booking confirmed successfully!");
+                window.location.href = "/dashboard.html";
+            } catch (err) {
+                alert("Booking Error: " + err.message);
+            }
+        });
+    </script>
+</body>
+</html>

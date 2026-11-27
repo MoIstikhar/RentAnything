@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register — RentAnything</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="/index.html" class="logo">Rent<span>Anything</span></a>
+    <div class="nav-links">
+        <a href="/index.html">Explore</a>
+        <a href="/login.html">Login</a>
+    </div>
+</nav>
+
+<div class="form-container">
+    <h2 style="margin-bottom: 0.5rem;">Create Account</h2>
+    <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Join RentAnything to list or rent items seamlessly.</p>
+
+    <form id="registerForm">
+        <div class="form-group">
+            <label for="fullName">Full Name</label>
+            <input type="text" id="fullName" required placeholder="Mo Istikhar">
+        </div>
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" required placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" required placeholder="••••••••">
+        </div>
+        <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input type="text" id="phone" required placeholder="9876543210">
+        </div>
+        <div class="form-group">
+            <label for="address">Address / City</label>
+            <input type="text" id="address" required placeholder="Lucknow">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.75rem;">Register</button>
+    </form>
+    <p style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-muted);">
+        Already have an account? <a href="/login.html" style="color: var(--primary); text-decoration: none; font-weight: 600;">Login here</a>
+    </p>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const userData = {
+            fullName: document.getElementById("fullName").value,
+            email: document.getElementById("email").value,
+            password: document.getElementById("password").value,
+            phone: document.getElementById("phone").value,
+            address: document.getElementById("address").value,
+            role: "USER"
+        };
+
+        try {
+            const res = await fetch(`${API_BASE}/users/register`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(userData)
+            });
+            if (!res.ok) throw new Error("Registration failed");
+            alert("Registration successful! Please login.");
+            window.location.href = "/login.html";
+        } catch (err) {
+            alert(err.message);
+        }
+    });
+</script>
+</body>
+</html>

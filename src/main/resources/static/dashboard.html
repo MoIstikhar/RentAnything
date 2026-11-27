@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings - RentAnything</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #e8ecf8;
+            background-image: 
+                radial-gradient(at 10% 15%, rgba(165, 180, 252, 0.55) 0px, transparent 50%),
+                radial-gradient(at 88% 12%, rgba(216, 180, 254, 0.50) 0px, transparent 50%),
+                radial-gradient(at 80% 85%, rgba(153, 246, 228, 0.45) 0px, transparent 50%),
+                radial-gradient(at 15% 88%, rgba(196, 181, 253, 0.50) 0px, transparent 50%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            color: #1e293b;
+        }
+        .navbar {
+            background-color: #0f172a !important;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.18);
+            padding: 1rem 2rem;
+        }
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.5rem;
+            color: #ffffff !important;
+        }
+        .navbar-nav .nav-link {
+            color: #94a3b8 !important;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .navbar-nav .nav-link:hover, .navbar-nav .nav-link.active {
+            color: #ffffff !important;
+        }
+        .main-container {
+            max-width: 960px;
+            margin: 40px auto;
+            background: linear-gradient(145deg, rgba(244, 242, 255, 0.85) 0%, rgba(237, 244, 255, 0.85) 100%);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 40px;
+            border-radius: 26px;
+            box-shadow: 0 24px 60px rgba(67, 56, 202, 0.12);
+            border: 1.5px solid rgba(255, 255, 255, 0.85);
+            position: relative;
+            overflow: hidden;
+        }
+        .main-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #6366f1 0%, #a855f7 50%, #06b6d4 100%);
+        }
+        .stat-card {
+            background: #ffffff;
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            border-radius: 16px;
+            padding: 1.2rem 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 6px 18px rgba(79, 70, 229, 0.05);
+        }
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+        .filter-pills .btn {
+            border-radius: 50rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 0.45rem 1.1rem;
+            border: 1px solid rgba(203, 213, 225, 0.8);
+            background: rgba(255, 255, 255, 0.85);
+            color: #475569;
+            transition: all 0.2s;
+        }
+        .filter-pills .btn.active, .filter-pills .btn:hover {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+        }
+        .booking-card {
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            border-left: 5px solid #10b981;
+            border-radius: 18px;
+            background: #ffffff;
+            transition: all 0.25s ease;
+            margin-bottom: 18px;
+            padding: 1.4rem 1.6rem;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+        }
+        .booking-card.cancelled-card {
+            border-left-color: #ef4444;
+            background: rgba(255, 255, 255, 0.78);
+        }
+        .booking-card.overdue-card {
+            border-left-color: #ef4444;
+            background: #fff5f5;
+        }
+        .item-thumb {
+            width: 68px;
+            height: 68px;
+            border-radius: 16px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #4f46e5;
+            font-size: 1.6rem;
+            flex-shrink: 0;
+            border: 1px solid #e0e7ff;
+        }
+        .booking-id-pill {
+            background: #eef2ff;
+            color: #4338ca;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.3rem 0.75rem;
+            border-radius: 6px;
+        }
+        .date-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 0.35rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #334155;
+        }
+        .badge-confirmed {
+            background-color: #ecfdf5;
+            color: #059669;
+            border: 1px solid #a7f3d0;
+            font-weight: 700;
+            padding: 0.45em 1.1em;
+            border-radius: 50rem;
+            font-size: 0.78rem;
+        }
+        .badge-overdue {
+            background-color: #fee2e2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+            font-weight: 700;
+            padding: 0.45em 1.1em;
+            border-radius: 50rem;
+            font-size: 0.78rem;
+        }
+        .badge-cancelled {
+            background-color: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+            font-weight: 700;
+            padding: 0.45em 1.1em;
+            border-radius: 50rem;
+            font-size: 0.78rem;
+        }
+        .modal-header-gradient {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+            color: white;
+            border-top-left-radius: 24px;
+            border-top-right-radius: 24px;
+            padding: 1.25rem 1.5rem;
+        }
+        .info-card-item {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 0.9rem 1.1rem;
+            margin-bottom: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/index.html">Rent<span style="color: #38bdf8;">Anything</span></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav align-items-center gap-3">
+                    <li class="nav-item"><a class="nav-link" href="/index.html">Explore</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/add-product.html">List Your Item</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/dashboard.html">My Bookings</a></li>
+                    <li class="nav-item dropdown border-start border-secondary ps-3 ms-2" id="nav-actions"></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="main-container">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                <div>
+                    <h2 class="fw-bold text-dark mb-1" style="letter-spacing: -0.5px;">My Rental Bookings</h2>
+                    <p class="text-muted mb-0">Track, manage, and organize all your item rentals in one place.</p>
+                </div>
+                <a href="/index.html" class="btn btn-primary rounded-pill px-4 fw-semibold shadow-sm">
+                    <i class="fa-solid fa-plus me-1"></i> Rent More Items
+                </a>
+            </div>
+
+            <!-- Mode switch buttons for user rentals, listed items, and incoming requests -->
+            <div class="d-flex flex-wrap gap-2 mb-4" id="dashboard-mode-tabs">
+                <button type="button" class="btn btn-primary rounded-pill px-4 fw-semibold" onclick="switchDashboardMode('RENTALS', this)">
+                    <i class="fa-solid fa-bag-shopping me-1"></i> My Rentals
+                </button>
+                <button type="button" class="btn btn-outline-primary rounded-pill px-4 fw-semibold" onclick="switchDashboardMode('LISTINGS', this)">
+                    <i class="fa-solid fa-boxes-stacked me-1"></i> My Listed Items
+                </button>
+                <button type="button" class="btn btn-outline-primary rounded-pill px-4 fw-semibold" onclick="switchDashboardMode('REQUESTS', this)">
+                    <i class="fa-solid fa-bell-concierge me-1"></i> Incoming Requests
+                </button>
+            </div>
+
+            <div class="row g-3 mb-4" id="stats-bar" style="display: none;">
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: #eef2ff; color: #4f46e5;"><i class="fa-solid fa-layer-group"></i></div>
+                        <div>
+                            <span class="text-muted small d-block fw-medium">Total Bookings</span>
+                            <span class="fs-4 fw-bold text-dark" id="stat-total">0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: #ecfdf5; color: #059669;"><i class="fa-solid fa-circle-check"></i></div>
+                        <div>
+                            <span class="text-muted small d-block fw-medium">Active Rentals</span>
+                            <span class="fs-4 fw-bold text-dark" id="stat-active">0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: #fdf4ff; color: #c026d3;"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                        <div>
+                            <span class="text-muted small d-block fw-medium">Active Spend</span>
+                            <span class="fs-4 fw-bold text-dark" id="stat-spend">₹0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-3" id="filter-row" style="border-bottom: 1px solid rgba(203, 213, 225, 0.6);">
+                <div class="filter-pills d-flex gap-2">
+                    <button class="btn active" onclick="filterBookings('ALL', this)">All Rentals</button>
+                    <button class="btn" onclick="filterBookings('CONFIRMED', this)">Confirmed</button>
+                    <button class="btn" onclick="filterBookings('CANCELLED', this)">Cancelled</button>
+                </div>
+                <span class="text-muted small fw-medium d-none d-sm-inline" id="showing-count"></span>
+            </div>
+
+            <div id="bookings-container">
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="text-muted mt-2">Loading your bookings...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="ownerModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+                <div class="modal-header modal-header-gradient d-flex align-items-center">
+                    <h5 class="modal-title fw-bold text-white mb-0" id="modal-contact-title"><i class="fa-solid fa-user-circle me-2"></i>Owner & Pickup Details</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="info-card-item">
+                        <span class="text-muted small d-block fw-bold mb-1" id="modal-name-label"><i class="fa-solid fa-user text-primary me-1"></i> OWNER NAME</span>
+                        <span class="fw-bold fs-6 text-dark" id="modal-owner-name">-</span>
+                    </div>
+                    <div class="info-card-item">
+                        <span class="text-muted small d-block fw-bold mb-1"><i class="fa-solid fa-phone text-success me-1"></i> CONTACT NUMBER</span>
+                        <span class="fw-bold fs-6 text-primary" id="modal-owner-phone">-</span>
+                    </div>
+                    <div class="info-card-item">
+                        <span class="text-muted small d-block fw-bold mb-1"><i class="fa-solid fa-envelope text-warning me-1"></i> EMAIL ADDRESS</span>
+                        <span class="fw-bold fs-6 text-dark" id="modal-owner-email">-</span>
+                    </div>
+                    <div class="info-card-item mb-0">
+                        <span class="text-muted small d-block fw-bold mb-1"><i class="fa-solid fa-location-dot text-danger me-1"></i> PICKUP LOCATION</span>
+                        <span class="fw-bold fs-6 text-dark" id="modal-owner-location">-</span>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-3 bg-white">
+                    <button type="button" class="btn btn-secondary px-4 rounded-pill fw-semibold" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/api.js"></script>
+    <script>
+        let allBookings = [];
+        let allOwnerListings = [];
+        let allIncomingRequests = [];
+        let activeTab = 'RENTALS';
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            const user = getCurrentUser();
+            if (!user) {
+                alert("Please login first!");
+                window.location.href = "/login.html";
+                return;
+            }
+
+            const container = document.getElementById("bookings-container");
+            try {
+                const response = await fetch(`${API_BASE}/bookings/user/${user.id}`);
+                if (!response.ok) throw new Error("Failed to fetch bookings");
+                allBookings = await response.json();
+
+                if (allBookings.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-5 bg-white rounded-4 border">
+                            <i class="fa-solid fa-box-open fa-3x text-muted mb-3"></i>
+                            <h5 class="fw-bold">No bookings found</h5>
+                            <p class="text-muted">You haven't rented any items yet.</p>
+                            <a href="/index.html" class="btn btn-dark mt-2 px-4 rounded-pill">Explore Items</a>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const activeList = allBookings.filter(b => b.status !== 'CANCELLED');
+                const activeSpend = activeList.reduce((sum, b) => sum + (b.totalAmount || 0), 0);
+
+                document.getElementById("stats-bar").style.display = "flex";
+                document.getElementById("stat-total").innerText = allBookings.length;
+                document.getElementById("stat-active").innerText = activeList.length;
+                document.getElementById("stat-spend").innerText = `₹${activeSpend.toLocaleString('en-IN')}`;
+
+                renderBookings(allBookings);
+            } catch (err) {
+                container.innerHTML = `<div class="alert alert-danger text-center">Error: ${err.message}</div>`;
+            }
+        });
+
+        // Switch between My Rentals, My Listed Items, and Incoming Requests
+        function switchDashboardMode(mode, btnEl) {
+            activeTab = mode;
+            document.querySelectorAll('.filter-pills .btn').forEach((b, idx) => b.classList.toggle('active', idx === 0));
+
+            document.querySelectorAll('#dashboard-mode-tabs .btn').forEach(b => {
+                b.classList.remove('btn-primary');
+                b.classList.add('btn-outline-primary');
+            });
+            btnEl.classList.remove('btn-outline-primary');
+            btnEl.classList.add('btn-primary');
+
+            const statsBar = document.getElementById("stats-bar");
+            const filterRow = document.getElementById("filter-row");
+
+            if (mode === 'RENTALS') {
+                if (statsBar) statsBar.style.display = allBookings.length ? "flex" : "none";
+                if (filterRow) filterRow.style.display = "flex";
+                renderBookings(allBookings);
+            } else if (mode === 'LISTINGS') {
+                if (statsBar) statsBar.style.display = "none";
+                if (filterRow) filterRow.style.display = "flex";
+                loadOwnerListings();
+            } else if (mode === 'REQUESTS') {
+                if (statsBar) statsBar.style.display = "none";
+                if (filterRow) filterRow.style.display = "flex";
+                loadIncomingRequests();
+            }
+        }
+
+        // Filter items based on the active tab so other lists do not overwrite the current view
+        function filterBookings(status, btnElement) {
+            document.querySelectorAll('.filter-pills .btn').forEach(b => b.classList.remove('active'));
+            btnElement.classList.add('active');
+
+            if (activeTab === 'LISTINGS') {
+                if (status === 'ALL') renderListingsList(allOwnerListings);
+                else if (status === 'CONFIRMED') renderListingsList(allOwnerListings.filter(p => p.available !== false));
+                else renderListingsList(allOwnerListings.filter(p => p.available === false));
+                return;
+            }
+
+            if (activeTab === 'REQUESTS') {
+                if (status === 'ALL') renderBookings(allIncomingRequests);
+                else if (status === 'CONFIRMED') renderBookings(allIncomingRequests.filter(b => b.status !== 'CANCELLED'));
+                else renderBookings(allIncomingRequests.filter(b => b.status === 'CANCELLED'));
+                return;
+            }
+
+            if (status === 'ALL') renderBookings(allBookings);
+            else if (status === 'CONFIRMED') renderBookings(allBookings.filter(b => b.status !== 'CANCELLED'));
+            else renderBookings(allBookings.filter(b => b.status === 'CANCELLED'));
+        }
+
+        function getCategoryIcon(title) {
+            if (!title) return 'fa-box';
+            const t = title.toLowerCase();
+            if (t.includes('camera') || t.includes('lens')) return 'fa-camera-retro';
+            if (t.includes('washing') || t.includes('machine')) return 'fa-soap';
+            if (t.includes('laptop') || t.includes('pc')) return 'fa-laptop';
+            return 'fa-cube';
+        }
+
+        function renderBookings(list) {
+            const container = document.getElementById("bookings-container");
+            document.getElementById("showing-count").innerText = `Showing ${list.length} item(s)`;
+            if (list.length === 0) {
+                container.innerHTML = `<div class="text-center py-4 bg-white rounded-4 border"><p class="text-muted mb-0">No bookings match this filter.</p></div>`;
+                return;
+            }
+
+            const todayStr = new Date().toISOString().split('T')[0];
+            const today = new Date(todayStr);
+            const isIncoming = activeTab === 'REQUESTS';
+            const contactBtnText = isIncoming ? 'Contact Renter' : 'Contact Owner';
+
+            container.innerHTML = list.map(b => {
+                const isCancelled = b.status === 'CANCELLED';
+                const endDate = b.endDate ? new Date(b.endDate) : today;
+                const isOverdue = !isCancelled && today > endDate;
+                const pricePerDay = (b.product && b.product.pricePerDay) ? b.product.pricePerDay : 500;
+                const dailyLateFineRate = Math.max(pricePerDay * 2, 500);
+
+                let lateDays = 0, lateFine = 0;
+                if (isOverdue) {
+                    lateDays = Math.ceil(Math.abs(today - endDate) / (1000 * 60 * 60 * 24));
+                    lateFine = lateDays * dailyLateFineRate;
+                }
+
+                const title = b.product ? b.product.title : 'Rental Item';
+
+                // Extract the first image if multiple photos are stored as a JSON array string
+                let imgUrl = null;
+                if (b.product && b.product.imageUrl) {
+                    try {
+                        const parsedImg = JSON.parse(b.product.imageUrl);
+                        imgUrl = Array.isArray(parsedImg) ? parsedImg[0] : b.product.imageUrl;
+                    } catch {
+                        imgUrl = b.product.imageUrl;
+                    }
+                }
+
+                const targetPerson = isIncoming ? b.user : (b.product ? b.product.owner : null);
+                const personData = targetPerson ? encodeURIComponent(JSON.stringify(targetPerson)) : '';
+
+                return `
+                    <div class="booking-card ${isCancelled ? 'cancelled-card' : ''} ${isOverdue ? 'overdue-card' : ''}">
+                        <div class="row align-items-center g-3">
+                            <div class="col-md-7 d-flex align-items-center gap-3">
+                                ${imgUrl
+                                    ? `<img src="${imgUrl}" class="item-thumb" alt="${title}" onerror="this.outerHTML='<div class=\\'item-thumb\\'><i class=\\'fa-solid ${getCategoryIcon(title)}\\'></i></div>'">`
+                                    : `<div class="item-thumb"><i class="fa-solid ${getCategoryIcon(title)}"></i></div>`}
+                                <div>
+                                    <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                                        <span class="booking-id-pill">BOOKING #${b.id}</span>
+                                        ${b.product && b.product.location ? `<span class="text-muted small"><i class="fa-solid fa-location-dot text-danger me-1"></i>${b.product.location}</span>` : ''}
+                                    </div>
+                                    <h5 class="fw-bold text-dark mb-2">${title}</h5>
+                                    <div class="date-chip mb-2">
+                                        <i class="fa-regular fa-calendar-check text-primary"></i>
+                                        <span><strong>${b.startDate}</strong> <span class="text-muted mx-1">→</span> <strong class="${isOverdue ? 'text-danger' : ''}">${b.endDate}</strong></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-5 text-md-end d-flex flex-column align-items-md-end align-items-start justify-content-between">
+                                <div class="mb-2">
+                                    <span class="text-muted small d-block">Total Amount</span>
+                                    <span class="fs-4 fw-bold ${isOverdue ? 'text-danger' : 'text-primary'}">₹${(b.totalAmount + lateFine).toLocaleString('en-IN')}</span>
+                                </div>
+                                <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end">
+                                    <button class="btn btn-outline-primary btn-sm px-3 py-1 fw-semibold rounded-pill" onclick="showOwnerDetails('${personData}', ${isIncoming})">
+                                        <i class="fa-solid fa-phone me-1"></i> ${contactBtnText}
+                                    </button>
+                                    <span class="${isCancelled ? 'badge-cancelled' : (isOverdue ? 'badge-overdue' : 'badge-confirmed')}">
+                                        ${isCancelled ? 'CANCELLED' : (isOverdue ? `OVERDUE (${lateDays}d)` : 'CONFIRMED')}
+                                    </span>
+                                    ${(!isCancelled && activeTab === 'RENTALS') ? `<button class="btn btn-outline-danger btn-sm px-3 py-1 fw-semibold rounded-pill" onclick="cancelBooking(${b.id})">Cancel</button>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render items listed by the logged-in owner
+        function renderListingsList(items) {
+            const container = document.getElementById("bookings-container");
+            document.getElementById("showing-count").innerText = `Showing ${items.length} item(s)`;
+
+            if (items.length === 0) {
+                container.innerHTML = `<div class="text-center py-5 bg-white rounded-4 border"><h5 class="fw-bold">No listed items found</h5><a href="/add-product.html" class="btn btn-primary rounded-pill px-4 mt-2">List an Item</a></div>`;
+                return;
+            }
+
+            container.innerHTML = items.map(p => {
+                let firstImg = null;
+                try {
+                    const parsed = JSON.parse(p.imageUrl);
+                    firstImg = Array.isArray(parsed) ? parsed[0] : p.imageUrl;
+                } catch {
+                    firstImg = p.imageUrl;
+                }
+
+                const isAvailable = p.available !== false;
+
+                return `
+                    <div class="booking-card ${!isAvailable ? 'cancelled-card' : ''}">
+                        <div class="row align-items-center g-3">
+                            <div class="col-md-7 d-flex align-items-center gap-3">
+                                ${firstImg ? `<img src="${firstImg}" class="item-thumb">` : `<div class="item-thumb"><i class="fa-solid fa-cube"></i></div>`}
+                                <div>
+                                    <span class="booking-id-pill">ITEM #${p.id}</span>
+                                    <h5 class="fw-bold text-dark mt-1 mb-1">${p.title}</h5>
+                                    <span class="text-muted small"><i class="fa-solid fa-location-dot text-danger me-1"></i>${p.location || 'N/A'} • ₹${p.pricePerDay}/day</span>
+                                </div>
+                            </div>
+                            <div class="col-md-5 text-md-end d-flex gap-2 justify-content-md-end flex-wrap">
+                                <span class="${isAvailable ? 'badge-confirmed' : 'badge-cancelled'}">${isAvailable ? 'ACTIVE' : 'UNAVAILABLE'}</span>
+                                <button class="btn btn-outline-danger btn-sm px-3 py-1 fw-semibold rounded-pill" onclick="deleteOwnerItem(${p.id})">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Fetch owner listings from backend
+        async function loadOwnerListings() {
+            const user = getCurrentUser();
+            const container = document.getElementById("bookings-container");
+            document.getElementById("showing-count").innerText = "";
+            container.innerHTML = `<div class="text-center py-4"><div class="spinner-border text-primary"></div></div>`;
+
+            try {
+                const res = await fetch(`${API_BASE}/products/owner/${user.id}`);
+                if (!res.ok) throw new Error("Failed to load your listed items");
+                allOwnerListings = await res.json();
+                renderListingsList(allOwnerListings);
+            } catch (err) {
+                container.innerHTML = `<div class="alert alert-danger text-center">${err.message}</div>`;
+            }
+        }
+
+        async function deleteOwnerItem(productId) {
+            if (!confirm("Are you sure you want to delete this listing?")) return;
+            try {
+                const res = await fetch(`${API_BASE}/products/${productId}`, { method: "DELETE" });
+                if (!res.ok) throw new Error("Failed to delete product");
+                await loadOwnerListings();
+            } catch (err) {
+                alert("Error: " + err.message);
+            }
+        }
+
+        // Fetch incoming booking requests for owner's items
+        async function loadIncomingRequests() {
+            const user = getCurrentUser();
+            const container = document.getElementById("bookings-container");
+            document.getElementById("showing-count").innerText = "";
+            container.innerHTML = `<div class="text-center py-4"><div class="spinner-border text-primary"></div></div>`;
+
+            try {
+                const res = await fetch(`${API_BASE}/bookings/owner/${user.id}`);
+                if (!res.ok) throw new Error("Failed to load incoming requests");
+                allIncomingRequests = await res.json();
+                renderBookings(allIncomingRequests);
+            } catch (err) {
+                container.innerHTML = `<div class="alert alert-danger text-center">${err.message}</div>`;
+            }
+        }
+
+        function showOwnerDetails(encodedOwner, isIncoming = false) {
+            if (!encodedOwner) { alert(isIncoming ? "Renter details not available." : "Owner details not available."); return; }
+            const owner = JSON.parse(decodeURIComponent(encodedOwner));
+
+            document.getElementById("modal-contact-title").innerHTML = isIncoming
+                ? `<i class="fa-solid fa-user-circle me-2"></i>Renter & Pickup Details`
+                : `<i class="fa-solid fa-user-circle me-2"></i>Owner & Pickup Details`;
+
+            document.getElementById("modal-name-label").innerHTML = isIncoming
+                ? `<i class="fa-solid fa-user text-primary me-1"></i> RENTER NAME`
+                : `<i class="fa-solid fa-user text-primary me-1"></i> OWNER NAME`;
+
+            document.getElementById("modal-owner-name").innerText = owner.fullName || owner.email || "N/A";
+            document.getElementById("modal-owner-phone").innerText = owner.phone || "Not Provided";
+            document.getElementById("modal-owner-email").innerText = owner.email || "Not Provided";
+            document.getElementById("modal-owner-location").innerText = owner.address || "Local Pickup";
+            new bootstrap.Modal(document.getElementById('ownerModal')).show();
+        }
+
+        async function cancelBooking(bookingId) {
+            if (!confirm("Cancel this booking?")) return;
+            try {
+                const response = await fetch(`${API_BASE}/bookings/${bookingId}/cancel`, { method: "PUT" });
+                if (!response.ok) throw new Error("Failed to cancel");
+                alert("Cancelled successfully!");
+                location.reload();
+            } catch (error) {
+                alert("Error: " + error.message);
+            }
+        }
+    </script>
+</body>
+</html>
